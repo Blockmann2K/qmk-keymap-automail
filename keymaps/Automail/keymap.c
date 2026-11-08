@@ -12,7 +12,7 @@
  *
  * Features:
  * - Custom Layout Based on the Colemak-DH Mod With Tap Dance for German Special Characters.
- * - Dedicated Function, Fallback (QWERTY), and System Layers.
+ * - Dedicated Fallback, Function, and System Layers.
  * - Rotary Encoder Mapping for Volume Control.
  * - OLED Display Featuring a 32x32 Pixel Art, Indicating Active Layers, Caps Lock State, and Auto-Shift State.
  */
@@ -37,77 +37,49 @@ enum {
     TD_S_SS,     // Tap: s | Double-Tap: ß (AltGr + s)
 };
 
+// Keycode Pairs
+typedef struct {
+    uint16_t base;   // Single-Tap Keycode (Plain Letter).
+    uint16_t altgr;  // Double-Tap Keycode (AltGr + Letter).
+} td_keys_t;
+
+static td_keys_t td_keys_a = { KC_A, RALT(KC_A) };
+static td_keys_t td_keys_o = { KC_O, RALT(KC_O) };
+static td_keys_t td_keys_u = { KC_U, RALT(KC_U) };
+static td_keys_t td_keys_s = { KC_S, RALT(KC_S) };
+
 // Custom Callback Functions
-void td_a_finished(tap_dance_state_t *state, void *user_data) {
-    if (state->count == 2) {
-        if (state->interrupted || !state->pressed) {
-            tap_code16(RALT(KC_A));
-        } else {
-            tap_code16(S(RALT(KC_A)));
-        }
+void td_on_finished(tap_dance_state_t *state, void *user_data) {
+    td_keys_t *keys = user_data;
+    uint16_t keycode = (state->count == 1) ? keys->base : keys->altgr;
+    
+    // Auto-Shift Detection
+    bool autoshift = get_autoshift_state();
+
+    if (state->interrupted || !state->pressed) {
+        register_code16(keycode);
     } else {
-        if (state->interrupted || !state->pressed) {
-            tap_code16(KC_A);
+        if (autoshift) {
+            register_code16(S(keycode));
         } else {
-            tap_code16(S(KC_A));
+            register_code16(keycode);
         }
     }
 }
 
-void td_o_finished(tap_dance_state_t *state, void *user_data) {
-    if (state->count == 2) {
-        if (state->interrupted || !state->pressed) {
-            tap_code16(RALT(KC_O));
-        } else {
-            tap_code16(S(RALT(KC_O)));
-        }
-    } else {
-        if (state->interrupted || !state->pressed) {
-            tap_code16(KC_O);
-        } else {
-            tap_code16(S(KC_O));
-        }
-    }
-}
+void td_on_reset(tap_dance_state_t *state, void *user_data) {
+    td_keys_t *keys = user_data;
 
-void td_u_finished(tap_dance_state_t *state, void *user_data) {
-    if (state->count == 2) {
-        if (state->interrupted || !state->pressed) {
-            tap_code16(RALT(KC_U));
-        } else {
-            tap_code16(S(RALT(KC_U)));
-        }
-    } else {
-        if (state->interrupted || !state->pressed) {
-            tap_code16(KC_U);
-        } else {
-            tap_code16(S(KC_U));
-        }
-    }
-}
-
-void td_s_finished(tap_dance_state_t *state, void *user_data) {
-    if (state->count == 2) {
-        if (state->interrupted || !state->pressed) {
-            tap_code16(RALT(KC_S));
-        } else {
-            tap_code16(S(RALT(KC_S)));
-        }
-    } else {
-        if (state->interrupted || !state->pressed) {
-            tap_code16(KC_S);
-        } else {
-            tap_code16(S(KC_S));
-        }
-    }
+    uint16_t keycode = (state->count == 1) ? keys->base : keys->altgr;
+    unregister_code16(keycode);
 }
 
 // Definitions
 tap_dance_action_t tap_dance_actions[] = {
-    [TD_A_AE] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_a_finished, NULL),
-    [TD_O_OE] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_o_finished, NULL),
-    [TD_U_UE] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_u_finished, NULL),
-    [TD_S_SS] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, td_s_finished, NULL),
+    [TD_A_AE] = { .fn = { NULL, td_on_finished, td_on_reset }, .user_data = &td_keys_a },
+    [TD_O_OE] = { .fn = { NULL, td_on_finished, td_on_reset }, .user_data = &td_keys_o },
+    [TD_U_UE] = { .fn = { NULL, td_on_finished, td_on_reset }, .user_data = &td_keys_u },
+    [TD_S_SS] = { .fn = { NULL, td_on_finished, td_on_reset }, .user_data = &td_keys_s },
 };
 
 // ==> Matrix <==
@@ -127,11 +99,29 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_LCTL, KC_Z, KC_X, KC_C, KC_D, KC_V, KC_MPRV, KC_MNXT, KC_K, KC_H, KC_COMM, KC_DOT, KC_SLSH, KC_PGUP,
 
         // Fifth Row
-        KC_LGUI, KC_LALT, KC_SPC, KC_BSPC, KC_ENT, MO(1), TG(2), TG(3)
+        KC_LGUI, KC_LALT, KC_SPC, KC_BSPC, KC_ENT, MO(2), TG(1), TG(3)
     ),
 
-    // Layer 1 - Function
+    // Layer 1 - Fallback
     [1] = LAYOUT(
+        // First Row
+        KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, KC_NO, KC_MPLY, KC_6, KC_7, KC_8, KC_9, KC_0, KC_MINS,
+
+        // Second Row
+        KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_LBRC,
+
+        // Third Row
+        KC_LSFT, KC_A, KC_S, KC_D, KC_F, KC_G, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_QUOT,
+
+        // Fourth Row
+        KC_LCTL, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_MPRV, KC_MNXT, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_NO,
+
+        // Fifth Row
+        KC_LGUI, KC_LALT, KC_SPC, KC_BSPC, KC_ENT, MO(2), KC_TRNS, TG(3)
+    ),
+
+    // Layer 2 - Function
+    [2] = LAYOUT(
         // First Row
         KC_TRNS, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_NO, KC_NO, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_TRNS,
 
@@ -148,28 +138,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         KC_TRNS, KC_RALT, KC_TAB, KC_TRNS, KC_TRNS, KC_TRNS, KC_NO, KC_NO
     ),
 
-    // Layer 2 - Fallback
-    [2] = LAYOUT(
-        // First Row
-        KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, KC_NO, KC_MPLY, KC_6, KC_7, KC_8, KC_9, KC_0, KC_MINS,
-
-        // Second Row
-        KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_LBRC,
-
-        // Third Row
-        KC_LSFT, KC_A, KC_S, KC_D, KC_F, KC_G, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_QUOT,
-
-        // Fourth Row
-        KC_LCTL, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_MPRV, KC_MNXT, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_NO,
-
-        // Fifth Row
-        KC_LGUI, KC_LALT, KC_SPC, KC_BSPC, KC_ENT, KC_NO, KC_TRNS, KC_NO
-    ),
-
     // Layer 3 - System
     [3] = LAYOUT(
         // First Row
-        QK_BOOT, KC_NO, KC_NO, KC_NO, KC_NO, AS_TOGG, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, UG_NEXT, UG_SATU, UG_TOGG,
+        QK_BOOT, KC_NO, KC_NO, KC_NO, KC_NUM, AS_TOGG, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, UG_NEXT, UG_SATU, UG_TOGG,
 
         // Second Row
         QK_RBT, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, UG_PREV, UG_SATD, RGB_M_P,
@@ -193,8 +165,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [0] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
-    [1] = { ENCODER_CCW_CW(KC_NO, KC_NO)    , ENCODER_CCW_CW(KC_NO, KC_NO)     },
-    [2] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
+    [1] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
+    [2] = { ENCODER_CCW_CW(KC_NO, KC_NO)    , ENCODER_CCW_CW(KC_NO, KC_NO)     },
     [3] = { ENCODER_CCW_CW(KC_NO, KC_NO)    , ENCODER_CCW_CW(KC_NO, KC_NO)     },
 };
 
@@ -240,10 +212,10 @@ static void print_status_narrow(void) {
             oled_write_P(PSTR("-Base\n"), false);
             break;
         case 1:
-            oled_write_P(PSTR("-Func\n"), false);
+            oled_write_P(PSTR("-Fall\n"), false);
             break;
         case 2:
-            oled_write_P(PSTR("-Fall\n"), false);
+            oled_write_P(PSTR("-Func\n"), false);
             break;
         case 3:
             oled_write_P(PSTR("-Sys \n"), false);
@@ -257,12 +229,8 @@ static void print_status_narrow(void) {
     oled_write_P(PSTR("Caps \n"), led_usb_state.caps_lock);
 
     // Auto-Shift
-    #ifdef AUTO_SHIFT_ENABLE
-
     bool autoshift = get_autoshift_state();
     oled_write_P(PSTR("Auto-Shift\n"), autoshift);
-
-    #endif
 }
 
 // Print Content

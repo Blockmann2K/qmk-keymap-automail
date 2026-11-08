@@ -1,9 +1,5 @@
 # QMK Keymap Automail
 
-## Known Issues
-
-- [ ] Without Auto-Shift, Custom Tap Dance Keys Won't Repeat When Held.
-
 ## Overview
 
 My Goal Was To Create an Efficient and Easy-To-Use Keymap.
@@ -28,7 +24,7 @@ Operating System Requirement:
 
 Features:
 - Custom Layout Based on the Colemak-DH Mod With Tap Dance for German Special Characters.
-- Dedicated Function, Fallback (QWERTY), and System Layers.
+- Dedicated Fallback, Function, and System Layers.
 - Rotary Encoder Mapping for Volume Control.
 - OLED Display Featuring a 32x32 Pixel Art, Indicating Active Layers, Caps Lock State, and Auto-Shift State.
 ```
