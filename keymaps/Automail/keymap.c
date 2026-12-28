@@ -1,0 +1,188 @@
+// Copyright 2022 Markus Knutsson (@TweetyDaBird)
+// Copyright 2026 Blockmann2K
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+/*
+ * Automail - The Mechanical Armor
+ *
+ * This Keymap Is Designed for the Lotus 58 Glow Keyboard.
+ *
+ * Features:
+ * - Custom Layout Based on the Colemak-DH Mod.
+ * - Dedicated Fallback, Function, and System Layers.
+ * - Rotary Encoder Mapping for Volume Control.
+ * - OLED Display Featuring a 32x32 Pixel Art, Indicating Active Layers, Caps Lock State, and Auto Shift State.
+ */
+
+//-----------------------------------------------------------------------------
+// Headers
+//-----------------------------------------------------------------------------
+
+// Base QMK Header
+#include QMK_KEYBOARD_H
+
+//-----------------------------------------------------------------------------
+// Keymap
+//-----------------------------------------------------------------------------
+
+// ==> Matrix <==
+const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
+    // Layer 0 - Base
+    [0] = LAYOUT(
+        // First Row
+        KC_WREF, KC_1, KC_2, KC_3, KC_4, KC_5, KC_NO, KC_MPLY, KC_6, KC_7, KC_8, KC_9, KC_0, KC_CAPS,
+
+        // Second Row
+        KC_ESC, KC_Q, KC_W, KC_F, KC_P, KC_B, KC_J, KC_L, KC_U, KC_Y, KC_SCLN, KC_INS,
+
+        // Third Row
+        KC_LSFT, KC_A, KC_R, KC_S, KC_T, KC_G, KC_M, KC_N, KC_E, KC_I, KC_O, KC_HOME,
+
+        // Fourth Row
+        KC_LCTL, KC_Z, KC_X, KC_C, KC_D, KC_V, KC_MPRV, KC_MNXT, KC_K, KC_H, KC_COMM, KC_DOT, KC_SLSH, KC_PGUP,
+
+        // Fifth Row
+        KC_LGUI, KC_LALT, KC_SPC, KC_BSPC, KC_ENT, KC_ALGR, MO(2), TG(1)
+    ),
+
+    // Layer 1 - Fallback
+    [1] = LAYOUT(
+        // First Row
+        KC_ESC, KC_1, KC_2, KC_3, KC_4, KC_5, KC_NO, KC_MPLY, KC_6, KC_7, KC_8, KC_9, KC_0, KC_MINS,
+
+        // Second Row
+        KC_TAB, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_LBRC,
+
+        // Third Row
+        KC_LSFT, KC_A, KC_S, KC_D, KC_F, KC_G, KC_H, KC_J, KC_K, KC_L, KC_SCLN, KC_QUOT,
+
+        // Fourth Row
+        KC_LCTL, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_MPRV, KC_MNXT, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_NO,
+
+        // Fifth Row
+        KC_LGUI, KC_LALT, KC_SPC, KC_BSPC, KC_ENT, KC_ALGR, MO(2), KC_TRNS
+    ),
+
+    // Layer 2 - Function
+    [2] = LAYOUT(
+        // First Row
+        KC_TRNS, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_NO, KC_NO, KC_F6, KC_F7, KC_F8, KC_F9, KC_F10, KC_TRNS,
+
+        // Second Row
+        KC_TRNS, KC_LCBR, KC_RCBR, KC_7, KC_8, KC_9, KC_UNDS, KC_MINS, KC_DQUO, KC_QUOT, KC_BSLS, KC_DEL,
+
+        // Third Row
+        KC_RSFT, KC_LPRN, KC_RPRN, KC_4, KC_5, KC_6, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, KC_GRV, KC_END,
+
+        // Fourth Row
+        KC_RCTL, KC_LBRC, KC_RBRC, KC_1, KC_2, KC_3, KC_0, KC_NO, KC_EQL, KC_PPLS, KC_PAST, KC_PMNS, KC_PSLS, KC_PGDN,
+
+        // Fifth Row
+        KC_TRNS, KC_RALT, KC_TAB, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, MO(3)
+    ),
+
+    // Layer 3 - System
+    [3] = LAYOUT(
+        // First Row
+        QK_BOOT, KC_NO, KC_NO, KC_NO, KC_NUM, AS_TOGG, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, UG_NEXT, UG_SATU, UG_TOGG,
+
+        // Second Row
+        QK_RBT, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, UG_PREV, UG_SATD, RGB_M_P,
+
+        // Third Row
+        KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, UG_HUEU, UG_VALU, RGB_M_B,
+
+        // Fourth Row
+        KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, UG_HUED, UG_VALD, RGB_M_R,
+
+        // Fifth Row
+        KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_NO, KC_TRNS
+    )
+};
+
+//-----------------------------------------------------------------------------
+// Encoder
+//-----------------------------------------------------------------------------
+
+#ifdef ENCODER_MAP_ENABLE
+
+const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
+    [0] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
+    [1] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
+    [2] = { ENCODER_CCW_CW(KC_NO, KC_NO)    , ENCODER_CCW_CW(KC_NO, KC_NO)     },
+    [3] = { ENCODER_CCW_CW(KC_NO, KC_NO)    , ENCODER_CCW_CW(KC_NO, KC_NO)     },
+};
+
+#endif
+
+//-----------------------------------------------------------------------------
+// OLED Display
+//-----------------------------------------------------------------------------
+
+#ifdef OLED_ENABLE
+
+// Add Custom Image
+static void print_custom_image(void) {
+    static const char PROGMEM image[] = {
+        // 'hatsune-miku-pixel-art-32x32-black-and-white', 32x32px
+        0x00, 0x00, 0x00, 0x00, 0x00, 0xe0, 0xf8, 0xe4, 0xe4, 0xe1, 0xf1, 0xf2, 0xf8, 0xfc, 0xfc, 0xfc,
+        0xfc, 0xfc, 0xfc, 0xf8, 0x4c, 0x82, 0xf8, 0xfa, 0xf8, 0xf0, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x80, 0xf8, 0x3f, 0x9f, 0x3f, 0xff, 0xff, 0xe7, 0x97, 0xff, 0xff, 0xfe, 0x0f, 0x2d,
+        0xe7, 0x8f, 0xff, 0x7f, 0x08, 0x01, 0x07, 0x19, 0xe7, 0x3f, 0xff, 0xf8, 0xe0, 0x00, 0x00, 0x00,
+        0x00, 0xfc, 0xff, 0x00, 0x00, 0x0f, 0x70, 0x80, 0x01, 0x01, 0x23, 0x33, 0xff, 0x7b, 0xff, 0xff,
+        0xff, 0xfb, 0xb3, 0x12, 0x03, 0x40, 0x80, 0xc0, 0x30, 0x00, 0x01, 0x07, 0xff, 0xff, 0xfc, 0x00,
+        0x00, 0x00, 0x03, 0x07, 0x1c, 0x1e, 0x16, 0x07, 0x01, 0x03, 0x06, 0xcb, 0xbb, 0x31, 0x10, 0x11,
+        0x1b, 0x7b, 0x11, 0xf1, 0x06, 0x02, 0x03, 0x03, 0x04, 0x0e, 0x7e, 0x3e, 0x0f, 0x07, 0x03, 0x00
+    };
+
+    oled_write_raw_P(image, sizeof(image));
+}
+
+// Add Status Overview
+static void print_status_narrow(void) {
+    // Move Cursor Below the 32x32 Image (4 Rows of 8 px Height Each)
+    oled_set_cursor(0, 4);
+
+    // Title
+    oled_write_P(PSTR("\n"), false);
+    oled_write_P(PSTR("Lotus -58-"), false);
+    oled_write_P(PSTR("\n"), false);
+
+    // Current Layer
+    oled_write_P(PSTR("Layer"), false);
+    switch (get_highest_layer(layer_state)) {
+        case 0:
+            oled_write_P(PSTR("-Base\n"), false);
+            break;
+        case 1:
+            oled_write_P(PSTR("-Fall\n"), false);
+            break;
+        case 2:
+            oled_write_P(PSTR("-Func\n"), false);
+            break;
+        case 3:
+            oled_write_P(PSTR("-Sys \n"), false);
+            break;
+        default:
+            oled_write_P(PSTR("Undef\n"), false);
+    }
+
+    // Caps Lock
+    led_t led_usb_state = host_keyboard_led_state();
+    oled_write_P(PSTR("CPLK \n"), led_usb_state.caps_lock);
+
+    // Auto Shift
+    bool autoshift = get_autoshift_state();
+    oled_write_P(PSTR("ATSH \n"), autoshift);
+}
+
+// Print Content
+bool oled_task_user(void) {
+    print_custom_image();
+
+    print_status_narrow();
+
+    return false;
+}
+
+#endif
